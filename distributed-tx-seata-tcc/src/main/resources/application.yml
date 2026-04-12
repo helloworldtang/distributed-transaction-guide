@@ -1,0 +1,14 @@
+server:
+  port: 8086
+spring:
+  application:
+    name: distributed-tx-seata-tcc
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/distributed_tx_seata_tcc?useSSL=false&serverTimezone=Asia/Shanghai
+    username: root
+    password: root
+seata:
+  enabled: true
+  application-id: distributed-tx-seata-tcc
+  tx-service-group: my_test_tx_group
