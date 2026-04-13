@@ -1,0 +1,40 @@
+CREATE DATABASE IF NOT EXISTS distributed_tx_local_msg DEFAULT CHARSET utf8mb4;
+
+USE distributed_tx_local_msg;
+
+-- 订单表
+CREATE TABLE IF NOT EXISTS t_order (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    user_id BIGINT NOT NULL,
+    amount DECIMAL(10, 2) NOT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'PENDING',
+    create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- 账户余额表
+CREATE TABLE IF NOT EXISTS t_account (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    user_id BIGINT NOT NULL UNIQUE,
+    balance DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+    update_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- 本地消息表
+CREATE TABLE IF NOT EXISTS t_local_message (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    order_id BIGINT NOT NULL,
+    topic VARCHAR(128) NOT NULL,
+    tag VARCHAR(64),
+    message_key VARCHAR(128),
+    message_body TEXT NOT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'PENDING',
+    send_time DATETIME,
+    create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    update_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX idx_status (status),
+    INDEX idx_create_time (create_time)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- 初始化测试数据
+INSERT INTO t_account (user_id, balance) VALUES (1, 1000.00)
+ON DUPLICATE KEY UPDATE balance = balance;

@@ -1,5 +1,6 @@
 server:
   port: 8084
+
 spring:
   application:
     name: distributed-tx-local-msg
@@ -8,3 +9,13 @@ spring:
     url: jdbc:mysql://localhost:3306/distributed_tx_local_msg?useSSL=false&serverTimezone=Asia/Shanghai
     username: root
     password: root
+
+# RocketMQ配置
+rocketmq:
+  name-server: localhost:9876
+  producer:
+    group: order-producer-group
+
+logging:
+  level:
+    com.helloworldtang.distributed.tx.local.msg: DEBUG

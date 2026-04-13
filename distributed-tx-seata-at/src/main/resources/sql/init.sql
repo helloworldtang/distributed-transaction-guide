@@ -1,0 +1,37 @@
+CREATE DATABASE IF NOT EXISTS distributed_tx_seata_at DEFAULT CHARSET utf8mb4;
+
+USE distributed_tx_seata_at;
+
+-- 订单表
+CREATE TABLE IF NOT EXISTS t_order (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    user_id BIGINT NOT NULL,
+    amount DECIMAL(10, 2) NOT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'PENDING',
+    create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- 账户余额表
+CREATE TABLE IF NOT EXISTS t_account (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    user_id BIGINT NOT NULL UNIQUE,
+    balance DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+    update_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Seata UNDO LOG表（必需）
+CREATE TABLE IF NOT EXISTS undo_log (
+    id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    branch_id BIGINT NOT NULL,
+    xid VARCHAR(128) NOT NULL,
+    context VARCHAR(128) NOT NULL,
+    rollback_info LONGBLOB NOT NULL,
+    log_status INT NOT NULL,
+    log_created DATETIME NOT NULL,
+    log_modified DATETIME NOT NULL,
+    UNIQUE KEY ux_undo_log (xid, branch_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- 初始化测试数据
+INSERT INTO t_account (user_id, balance) VALUES (1, 1000.00)
+ON DUPLICATE KEY UPDATE balance = balance;
